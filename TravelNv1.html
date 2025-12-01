@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="en">
+   <head>
+      <meta charset="utf-8" />
+      <title>Travelling Allowance Bill - Modern UI (V1)</title>
+      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <link rel="stylesheet" href="styles.css" />
+      <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+      <script src="app.js" defer></script>
+   </head>
+   <body>
+      <div class="ta-app">
+         <header class="ta-header card">
+            <div>
+               <h1>Travelling Allowance Bill for Tour</h1>
+               <p class="subtitle">Modern UI version of Government TA Form</p>
+            </div>
+         </header>
+         <!-- STEPPER -->
+         <div class="stepper card">
+            <div class="step active" data-step="1">
+               <span class="step-index">1</span>
+               <span class="step-label">Employee & Journeys</span>
+            </div>
+            <div class="step" data-step="2">
+               <span class="step-index">2</span>
+               <span class="step-label">Journey Modes & Hotel</span>
+            </div>
+            <div class="step" data-step="3">
+               <span class="step-index">3</span>
+               <span class="step-label">Higher Class & Road</span>
+            </div>
+            <div class="step" data-step="4">
+               <span class="step-index">4</span>
+               <span class="step-label">Bill & Allowances</span>
+            </div>
+            <div class="step" data-step="5">
+               <span class="step-index">5</span>
+               <span class="step-label">Documents Upload</span>
+            </div>
+         </div>
+         <form id="taForm" novalidate>
+            <!-- ========== STEP 1 ========== -->
+            <section class="step-content card active" data-step="1">
+               <h2>Step 1 – Employee & Journey Information</h2>
+               <input type="hidden" id="claimIdHidden" />
+               <div class="card-error-banner" id="step1Error">
+                  Please enter Employee ID and at least one journey.
+               </div>
+               <div class="card soft">
+                  <h3>Employee Information</h3>
+                  <div id="claimStatusLabel" class="claim-status"></div>
+                  <button type="button" id="newClaimBtn" class="btn danger small-btn" style="display:none; float:right;">
+                  New Claim
+                  </button>
+                  <div class="form-group">
+                     <label class="input-label required">Employee ID</label>
+                     <div class="horizontal-input">
+                        <input id="employeeId" type="text" placeholder="Enter Employee ID" required />
+                        <button type="button" id="fetchEmployeeBtn" class="btn primary">Search</button>
+                     </div>
+                     <div class="field-error">Employee ID is required.</div>
+                  </div>
+                  <div id="employeeDetailsDisplay" class="emp-display-row grid-4" style="display:none;">
+                     <div class="emp-col">
+                        <label>Employee Name</label>
+                        <div class="emp-value" id="empName"></div>
+                     </div>
+                     <div class="emp-col">
+                        <label>Designation</label>
+                        <div class="emp-value" id="empDesignation"></div>
+                     </div>
+                     <div class="emp-col">
+                        <label>Pay Rupees</label>
+                        <div class="emp-value" id="empPay"></div>
+                     </div>
+                     <div class="emp-col">
+                        <label>Head Quarters</label>
+                        <div class="emp-value" id="empHQ"></div>
+                     </div>
+                  </div>
+               </div>
+               <div class="cardC soft collapsible-section">
+                  <div class="collapsible-header">
+                     <h3>Previous Claims</h3>
+                     <span class="collapse-toggle">▼</span>
+                  </div>
+                  <div class="collapsible-content">
+                     <table class="data-table" id="previousClaimsTable">
+                        <thead>
+                           <tr>
+                              <th>#</th>
+                              <th>Claim No</th>
+                              <th>Journey Start</th>
+                              <th>Journey End</th>
+                              <th>Amount (₹)</th>
+                              <th>Status</th>
+                              <th>Action</th>
+                           </tr>
+                        </thead>
+                        <tbody id="prevClaimsBody">
+                           <tr class="no-data">
+                              <td colspan="7" class="text-center">
+                                 No claims found. Create a new claim.
+                              </td>
+                           </tr>
+                        </tbody>
+                     </table>
+                  </div>
+               </div>
+               <div class="card soft" id="journeyFormCard">
+                  <h3 id="journeyFormTitle">Add Journey</h3>
+                  <div class="travel-form-grid">
+                     <div class="form-group">
+                        <label class="input-label required">Departure Date</label>
+                        <input id="depDate" type="date" required />
+                        <div class="field-error">Departure date is required.</div>
+                     </div>
+                     <div class="form-group">
+                        <label class="input-label required">Departure Time</label>
+                        <input id="depTime" type="time" required />
+                        <div class="field-error">Departure time is required.</div>
+                     </div>
+                     <div class="form-group">
+                        <label class="input-label required">From</label>
+                        <input id="depFrom" type="text" required />
+                        <div class="field-error">From place is required.</div>
+                     </div>
+                     <div class="form-group">
+                        <label class="input-label required">Arrival Date</label>
+                        <input id="arrDate" type="date" required />
+                        <div class="field-error">Arrival date is required.</div>
+                     </div>
+                     <div class="form-group">
+                        <label class="input-label required">Arrival Time</label>
+                        <input id="arrTime" type="time" required />
+                        <div class="field-error">Arrival time is required.</div>
+                     </div>
+                     <div class="form-group">
+                        <label class="input-label required">To</label>
+                        <input id="arrTo" type="text" required />
+                        <div class="field-error">To place is required.</div>
+                     </div>
+                     <div class="form-group">
+                        <label class="input-label required">Mode / Class</label>
+                        <select id="modeClass" required>
+                           <option value="" disabled selected>Select mode</option>
+                           <option value="Bus">Bus</option>
+                           <option value="Cab">Cab</option>
+                           <option value="Auto">Auto</option>
+                           <option value="Flight">Flight</option>
+                        </select>
+                        <div class="field-error">Mode / Class is required.</div>
+                     </div>
+                     <div class="form-group">
+                        <label>Fare (₹)</label>
+                        <input id="farePaid" type="number" min="0" step="0.01" />
+                     </div>
+                     <div class="form-group">
+                        <label>Distance (Km)</label>
+                        <input id="distanceKm" type="number" min="0" step="0.1" />
+                     </div>
+                     <div class="form-group">
+                        <label>Duration Days</label>
+                        <input id="durationDays" type="number" min="0" step="0.5" />
+                     </div>
+                     <div class="form-group">
+                        <label>Duration Hours</label>
+                        <input id="durationHours" type="number" min="0" step="0.25" />
+                     </div>
+                     <div class="form-group">
+                        <label>Purpose of Journey</label>
+                        <input id="purpose" type="text" />
+                        <!--<textarea id="purpose" rows="2"></textarea>-->
+                     </div>
+                  </div>
+                  <div style="margin-top: 10px;">
+                     <button type="button" class="btn primary" id="addJourneyBtn">+ Add Journey</button>
+                     <button type="button" class="btn success" id="saveJourneyBtn" style="display:none;">Save
+                     Journey</button>
+                     <button type="button" class="btn ghost" id="cancelEditBtn"
+                        style="display:none;">Cancel</button>
+                  </div>
+                  <div class="table-wrapper" style="margin-top: 15px;">
+                     <table class="data-table" id="journeyTable">
+                        <thead>
+                           <tr>
+                              <th>#</th>
+                              <th>Departure</th>
+                              <th>From</th>
+                              <th>Arrival</th>
+                              <th>To</th>
+                              <th>Mode/Class</th>
+                              <th>Fare (₹)</th>
+                              <th>Distance (Km)</th>
+                              <th>Days</th>
+                              <th>Hours</th>
+                              <th>Purpose</th>
+                              <th>Actions</th>
+                           </tr>
+                        </thead>
+                        <tbody id="journeyTableBody">
+                           <tr class="no-data">
+                              <td colspan="12" style="text-align:center;color:#888;padding:12px;">
+                                 No journeys added yet.
+                              </td>
+                           </tr>
+                        </tbody>
+                     </table>
+                  </div>
+               </div>
+            </section>
+            <!-- ========== STEP 2 ========== -->
+            <section class="step-content card" data-step="2">
+               <h2>Step 2 – Journey Modes, Absence & Hotel</h2>
+               <div class="cardC soft collapsible-section" id="modeJourneyCard">
+                  <h3 class="collapsible-header">
+                     Mode of Journey
+                     <span class="toggle-icon">▼</span>
+                  </h3>
+                  <div class="collapsible-content">
+                     <div class="travel-form-grid">
+                        <!-- Air -->
+                        <div class="form-group">
+                           <label>Mode of Journey in Air</label>
+                           <div class="radio-group small">
+                              <label><input type="radio" name="airYesNo" value="Yes"> Yes</label>
+                              <label><input type="radio" name="airYesNo" value="No"> No</label>
+                           </div>
+                        </div>
+                        <div class="form-group air-only hidden">
+                           <label>Exchange Voucher Arranged By Office</label>
+                           <input type="text" id="airVoucherOffice">
+                        </div>
+                        <div class="form-group air-only hidden">
+                           <label>Ticket / Exchange Voucher Arranged By</label>
+                           <input type="text" id="airArrangedBy">
+                        </div>
+                        <!-- Rail -->
+                        <div class="form-group">
+                           <label>Mode of Journey in Rail</label>
+                           <div class="radio-group small">
+                              <label><input type="radio" name="railYesNo" value="Yes"> Yes</label>
+                              <label><input type="radio" name="railYesNo" value="No"> No</label>
+                           </div>
+                        </div>
+                        <div class="form-group rail-only hidden">
+                           <label>Whether Traveled by Mail / Express / Ordinary Train</label>
+                           <input type="text" id="railClass">
+                        </div>
+                        <div class="form-group rail-only hidden">
+                           <label>Return Tickets Available</label>
+                           <input type="text" id="railReturnAvailable">
+                        </div>
+                        <div class="form-group long-label rail-only hidden">
+                           <label>Whether return tickets Purchased? If not, State Reasons?</label>
+                           <input type="text" id="railReturnReason">
+                        </div>
+                        <!-- Road -->
+                        <div class="form-group">
+                           <label>Mode of Conveyance Used (Road)</label>
+                           <input type="text" id="roadModeUsed" placeholder="i.e Government Transport">
+                        </div>
+                        <div class="form-group">
+                           <label>Date of absence From Place on Account of</label>
+                           <input type="date" id="absenceFromDate">
+                        </div>
+                        <div class="form-group">
+                           <label>Not Being Actually in Camp on Sundays and Holidays</label>
+                           <input type="text" id="notInCamp">
+                        </div>
+                        <div class="form-group">
+                           <label>Restricted Holidays & Casual Leave</label>
+                           <input type="text" id="restrictedHolidays">
+                        </div>
+                        <!-- Board & Lodging -->
+                        <div class="form-group">
+                           <label>Board Only</label>
+                           <input type="text" id="boardOnly">
+                        </div>
+                        <div class="form-group">
+                           <label>Lodging Only</label>
+                           <input type="text" id="lodgingOnly">
+                        </div>
+                        <div class="form-group">
+                           <label>Boarding & Lodging</label>
+                           <input type="text" id="boardingLodging">
+                        </div>
+                     </div>
+                  </div>
+               </div>
+               <div class="card soft" id="hotelFormCard">
+                  <h3>Hotel Stays</h3>
+                  <div class="travel-form-grid">
+    <div class="form-group">
+        <label class="input-label required">From Date</label>
+        <input type="date" id="hotelFromDate" required />
+        <div class="field-error">From Date is required</div>
+    </div>
+    <div class="form-group">
+        <label class="input-label required">To Date</label>
+        <input type="date" id="hotelToDate" required />
+        <div class="field-error">To Date is required</div>
+    </div>
+    <div class="form-group">
+        <label class="input-label required">Hotel Name</label>
+        <input type="text" id="hotelName" required />
+        <div class="field-error">Hotel Name is required</div>
+    </div>
+    <div class="form-group">
+        <label class="input-label required">Daily Rate (₹)</label>
+        <input type="number" id="hotelRate" min="0" step="0.01" required />
+        <div class="field-error">Rate must be greater than 0</div>
+    </div>
+    <div class="form-group">
+        <label class="input-label required">Total Amount (₹)</label>
+        <input type="number" id="hotelTotal" min="0" step="0.01" required />
+        <div class="field-error">Total must be calculated</div>
+    </div>
+</div>
+
+                  <button type="button" class="btn primary" id="addHotelBtn" style="margin-top:10px;">+ Add
+                  Hotel</button>
+                  <button type="button" class="btn success" id="saveHotelBtn"
+                     style="display:none;margin-top:10px;">Save</button>
+                  <button type="button" class="btn ghost" id="cancelHotelBtn"
+                     style="display:none;margin-top:10px;">Cancel</button>
+                  <div class="table-wrapper">
+                     <table class="data-table" id="hotelTable">
+                        <thead>
+                           <tr>
+                              <th>#</th>
+                              <th>From</th>
+                              <th>To</th>
+                              <th>Hotel</th>
+                              <th>Daily Rate</th>
+                              <th>Total</th>
+                              <th>Actions</th>
+                           </tr>
+                        </thead>
+                        <tbody id="hotelTableBody">
+                           <tr class="no-data">
+                              <td colspan="7" style="text-align:center;">No hotel records added yet.</td>
+                           </tr>
+                        </tbody>
+                     </table>
+                  </div>
+               </div>
+            </section>
+            <!-- ========== STEP 3 ========== -->
+            <section class="step-content card" data-step="3">
+               <h2>Step 3 – Higher Class Journeys & Road Between Rail</h2>
+               <div class="card soft" id="hcFormCard">
+                  <h3>Higher Class Journeys (if any)</h3>
+                  <div class="travel-form-grid">
+            
+            <div class="form-group">
+                <label class="input-label required">Date</label>
+                <input type="date" id="hcDate" required />
+                <div class="field-error">Date is required.</div>
+            </div>
+
+            <div class="form-group">
+                <label class="input-label required">From</label>
+                <input type="text" id="hcFrom" required />
+                <div class="field-error">From place is required.</div>
+            </div>
+
+            <div class="form-group">
+                <label class="input-label required">To</label>
+                <input type="text" id="hcTo" required />
+                <div class="field-error">To place is required.</div>
+            </div>
+
+            <div class="form-group">
+                <label class="input-label">Mode</label>
+                <input type="text" id="hcMode" />
+            </div>
+
+            <div class="form-group">
+                <label class="input-label">Class Entitled</label>
+                <input type="text" id="hcEntitledClass" />
+            </div>
+
+            <div class="form-group">
+                <label class="input-label">Class Travelled</label>
+                <input type="text" id="hcTravelledClass" />
+            </div>
+
+            <div class="form-group">
+                <label class="input-label">Entitled Fare (₹)</label>
+                <input type="number" id="hcEntitledFare" min="0" step="0.01" />
+            </div>
+
+        </div>
+
+        <button type="button" class="btn primary" id="addHcBtn" style="margin-top:10px;">
+            + Add Higher Class Journey
+        </button>
+
+        <div class="table-wrapper">
+            <table class="data-table" id="hcTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Date</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Mode</th>
+                        <th>Class Entitled</th>
+                        <th>Class Travelled</th>
+                        <th>Entitled Fare</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="hcTableBody">
+                    <tr class="no-data">
+                        <td colspan="9" style="text-align:center;">No higher class journeys.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+               </div>
+               <div class="card soft" id="rrFormCard">
+                  <h3>Road Journeys Between Places Served by Rail</h3>
+		   <div class="travel-form-grid">
+        <div class="form-group">
+            <label class="input-label required">Date</label>
+            <input type="date" id="rrDate" required />
+            <div class="field-error">Date is required.</div>
+        </div>
+
+        <div class="form-group">
+            <label class="input-label required">From Place</label>
+            <input type="text" id="rrFrom" required />
+            <div class="field-error">From place is required.</div>
+        </div>
+
+        <div class="form-group">
+            <label class="input-label required">To Place</label>
+            <input type="text" id="rrTo" required />
+            <div class="field-error">To place is required.</div>
+        </div>
+
+        <div class="form-group">
+            <label>Fare Paid (₹)</label>
+            <input type="number" id="rrFare" min="0" step="0.01" />
+        </div>
+
+        <div class="form-group">
+            <label>Remarks</label>
+            <input type="text" id="rrRemarks" />
+        </div>
+    </div>
+
+    <div class="action-buttons">
+        <button type="button" class="btn primary" id="addRrBtn">+ Add Road Journey</button>
+    </div>
+
+    <div class="table-wrapper compact" style="margin-top:15px;">
+        <table class="data-table" id="rrTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Fare Paid (₹)</th>
+                    <th>Remarks</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="rrTableBody">
+                <tr class="no-data">
+                    <td colspan="7" style="text-align:center;color:#888;padding:12px;">
+                        No road journeys added yet.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+               </div>
+            </section>
+            <!-- ========== STEP 4 ========== -->
+            <section class="step-content card" data-step="4">
+               <h2>Step 4 – Bill & Allowances (Part-B)</h2>
+               <div class="card-error-banner" id="step4Error">
+                  Please fill all mandatory fields and upload required signatures.
+               </div>
+               <div class="card soft">
+                  <h3>Net Entitlement on Account of Travelling Allowance</h3>
+                  <div class="grid-2">
+                     <div class="form-group">
+                        <label class="input-label">Net Entitlement (₹)</label>
+                        <input id="netEntitlement" type="number" min="0" step="0.01">
+                        <div class="field-error">Net entitlement is required.</div>
+                     </div>
+                  </div>
+                  <h4>1️⃣ Fare &amp; Mileage</h4>
+                  <div class="grid-2">
+                     <div class="form-group">
+                        <label class="input-label">Rail/Air/Bus/Steamer Fare (₹)</label>
+                        <input id="railAirBusSteamerFare" type="number" step="0.01" min="0">
+                        <div class="field-error">Please enter fare amount (can be 0).</div>
+                     </div>
+                     <div class="form-group">
+                        <label>Road Mileage – Distance (Km)</label>
+                        <input id="roadMileageKms" type="number" step="0.1" min="0">
+                     </div>
+                     <div class="form-group">
+                        <label>Road Mileage – Rate (Paise/Km)</label>
+                        <input id="roadMileageRate" type="number" step="0.01" min="0">
+                     </div>
+                  </div>
+                  <h4>2️⃣ Daily Allowance</h4>
+
+<div class="card soft" id="daFormCard">
+    <h3>Daily Allowance (Optional)</h3>
+
+    <div class="travel-form-grid">
+        <div class="form-group">
+            <label class="input-label required">No. of Days</label>
+            <input type="number" id="daDays" min="0" step="0.01" required />
+            <div class="field-error">Enter valid days</div>
+        </div>
+
+        <div class="form-group">
+            <label class="input-label required">Amount (₹) Per Day</label>
+            <input type="number" id="daAmount" min="0" step="0.01" required />
+            <div class="field-error">Enter amount</div>
+        </div>
+    </div>
+
+    <button type="button" class="btn primary" id="addDaBtn">+ Add Daily Allowance Item</button>
+
+    <div class="table-wrapper compact">
+        <table class="data-table" id="daTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>No. of Days</th>
+                    <th>Amount (₹)</th>
+                    <th>Total (₹)</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="daTableBody">
+                <tr class="no-data">
+                    <td colspan="5" class="text-center">No Daily Allowance added yet.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="total-amount smooth-alert">
+        Total Daily Allowance: <span id="totalDailyAllowance">₹ 0.00</span>
+    </div>
+</div>
+
+<h4>3️⃣ Actual Expenses</h4>
+<div class="card soft" id="actualExpensesCard">
+    <h3>Actual Expenses (with Receipt)</h3>
+
+    <div class="travel-form-grid">
+        <div class="form-group">
+            <label class="input-label required">Description</label>
+            <input type="text" id="aeDesc" placeholder="Taxi, Toll, Visa etc" required />
+            <div class="field-error">Description is required</div>
+        </div>
+
+        <div class="form-group">
+            <label class="input-label required">Amount (₹)</label>
+            <input type="number" id="aeAmount" min="0" step="0.01" required />
+            <div class="field-error">Enter valid amount</div>
+        </div>
+    </div>
+
+    <button type="button" class="btn primary" id="addAeBtn">+ Add Actual Expense</button>
+
+    <div class="table-wrapper compact">
+        <table class="data-table" id="aeTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Description</th>
+                    <th>Amount (₹)</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="aeTableBody">
+                <tr class="no-data">
+                    <td colspan="4" class="text-center">No Actual Expenses added yet.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="total-amount smooth-alert">
+        Total Actual Expenses: <span id="totalActualExpenses">₹ 0.00</span>
+    </div>
+</div>
+
+<!-- BILL SECTION - AUTO CALCULATED -->
+<h4>4️⃣ Bill Section & Calculation</h4>
+<div class="card soft warning-box" id="billSummaryCard">
+    <h3>Bill Summary (Auto Calculated)</h3>
+    <div id="billWarning" class="alert alert-warning hidden">
+        ⚠ Please add either Daily Allowance or Actual Expenses before calculating the bill.
+    </div>
+
+    <div class="travel-form-grid">
+        <div class="form-group">
+            <label>Gross Amount (₹)</label>
+            <input type="number" id="grossAmount" readonly value="0.00" />
+        </div>
+
+        <div class="form-group">
+            <label>Less Advance Amount (₹)</label>
+            <input type="number" id="advanceAmount" min="0" step="0.01" />
+        </div>
+
+        <div class="form-group">
+            <label>Net Amount (₹)</label>
+            <input type="number" id="netAmount" readonly value="0.00" />
+        </div>
+
+        <div class="form-group">
+            <label>Advance Voucher No</label>
+            <input type="text" id="advanceVoucherNo" />
+        </div>
+
+        <div class="form-group">
+            <label>Expenditure Debit To</label>
+            <input type="text" id="expenditureDebitTo" />
+        </div>
+    </div>
+</div>
+
+                                    <h4>5️⃣ Certification & Signatures</h4>
+                  <div class="card soft">
+                     <h3>Required Signatures</h3>
+                     <div class="signature-upload-group grid-2">
+                        <div class="signature-card">
+                           <label class="input-label">Initials of Bill Clerk</label>
+                           <div class="upload-box" data-target="billClerkSignature">
+                              <p>Drag &amp; Drop or Click to Upload</p>
+                           </div>
+                           <img id="billClerkSignaturePreview" class="signature-preview" style="display:none;">
+                           <div class="field-error">Bill Clerk signature is required.</div>
+                        </div>
+                        <div class="signature-card">
+                           <label class="input-label">Countersigned By</label>
+                           <div class="upload-box" data-target="counterSignature">
+                              <p>Drag &amp; Drop or Click to Upload</p>
+                           </div>
+                           <img id="counterSignaturePreview" class="signature-preview" style="display:none;">
+                           <div class="field-error">Counter signature is required.</div>
+                        </div>
+                        <div class="signature-card">
+                           <label class="input-label">DDO Signature</label>
+                           <div class="upload-box" data-target="ddoSignature">
+                              <p>Drag &amp; Drop or Click to Upload</p>
+                           </div>
+                           <img id="ddoSignaturePreview" class="signature-preview" style="display:none;">
+                           <div class="field-error">DDO signature is required.</div>
+                        </div>
+                        <div class="signature-card">
+                           <label>Controlling Officer Signature</label>
+                           <div class="upload-box" data-target="controlSignature">
+                              <p>Drag &amp; Drop or Click to Upload</p>
+                           </div>
+                           <img id="controlSignaturePreview" class="signature-preview" style="display:none;">
+                        </div>
+                     </div>
+                  </div>
+                  <div class="form-group" style="margin-top: 15px;">
+                     <label class="input-label">Signature Dated On</label>
+                     <input id="certificationDate" type="date"  />                  		 </div>
+               </div>
+            </section>
+            <!-- ========== STEP 5 ========== -->
+            <section class="step-content card" data-step="5">
+               <h2>Step 5 – Supporting Documents</h2>
+               <div class="card soft">
+                  <h3>Supporting Documents Upload (Max 9 Files)</h3>
+                  <input type="file" id="supportDocs" multiple
+                     accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx" style="display:none;" />
+                  <div id="fileDropZone" class="file-dropzone">
+                     <div class="file-drop-inner">
+                        <div class="file-drop-icon">📂</div>
+                        <div class="file-drop-text">
+                           <div class="file-drop-title">Drag &amp; drop files here</div>
+                           <div class="file-drop-sub">or</div>
+                           <button type="button" id="browseFilesBtn" class="btn ghost">Browse Files</button>
+                           <div class="file-drop-hint">Maximum 9 files will be accepted.</div>
+                        </div>
+                     </div>
+                  </div>
+                  <div id="fileCardsContainer" class="file-cards-scroll">
+                     <div class="no-files">
+                        No files uploaded yet. Drop files above or click "Browse Files".
+                     </div>
+                  </div>
+               </div>
+            </section>
+            <!-- ========== FORM NAVIGATION ========== -->
+            <div class="form-navigation card">
+               <button type="button" id="prevBtn" class="btn ghost">Previous</button>
+               <div class="nav-gap"></div>
+               <button type="button" id="nextBtn" class="btn primary">Next</button>
+               <button type="submit" id="submitBtn" class="btn success" style="display:none;">Submit Bill</button>
+            </div>
+         </form>
+      </div>
+   </body>
+</html>
